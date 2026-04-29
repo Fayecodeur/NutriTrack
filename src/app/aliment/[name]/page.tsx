@@ -1,62 +1,62 @@
 "use client";
-import Image from "next/image";
+
 import { useState, useEffect, useCallback } from "react";
+import { useRouter, useParams } from "next/navigation";
+
 import { IFood, IMacronutrientData } from "@/app/types/types";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
-import { useRouter } from "next/navigation";
 import { Undo2 } from "lucide-react";
 import Footer from "@/components/ui/Footer";
+import Image from "next/image";
 
-const FoodPage = ({ params }: { params: { name: string } }) => {
+const COLORS = ["#FFEB3B", "#2196F3", "#FF5722", "#4CAF50", "#FF9800"];
+
+const FoodPage = () => {
   const router = useRouter();
+  const params = useParams();
+
+  const name = typeof params?.name === "string" ? params.name : "";
 
   const [food, setFood] = useState<IFood | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [macronutriments, setMacronutriments] = useState<IMacronutrientData[]>(
-    []
+    [],
   );
-  const [error, setError] = useState<string | null>(null); // État pour l'erreur
+  const [error, setError] = useState<string | null>(null);
 
-  const COLORS = ["#FFEB3B", "#2196F3", "#FF5722", "#4CAF50", "#FF9800"];
-
-  // Stabiliser la fonction fetchFood avec useCallback
   const fetchFood = useCallback(async () => {
-    try {
-      const APIQueryURL = `/api/aliments/${params.name}`;
-      const response = await fetch(APIQueryURL);
+    if (!name) return;
 
-      // Vérifier si la réponse est correcte
+    try {
+      const response = await fetch(`/api/aliments/${name}`);
+
       if (!response.ok) {
         throw new Error("Échec de la récupération des données.");
       }
 
       const data: IFood = await response.json();
 
-      // Macronutriments
-      const macronutrimentsDatas: IMacronutrientData[] = [
-        { name: "carbohydrates", value: data.carbohydrates || 0 }, // Assurer une valeur par défaut
-        { name: "protein", value: data.protein || 0 }, // Assurer une valeur par défaut
-        { name: "fat", value: data.fat || 0 }, // Assurer une valeur par défaut
-        { name: "fiber", value: data.fiber || 0 }, // Assurer une valeur par défaut pour les fibres
-        { name: "sugar", value: data.sugar || 0 }, // Assurer une valeur par défaut pour le sucre
-      ];
+      setMacronutriments([
+        { name: "carbohydrates", value: data.carbohydrates || 0 },
+        { name: "protein", value: data.protein || 0 },
+        { name: "fat", value: data.fat || 0 },
+        { name: "fiber", value: data.fiber || 0 },
+        { name: "sugar", value: data.sugar || 0 },
+      ]);
 
-      setMacronutriments(macronutrimentsDatas);
       setFood(data);
-      setError(null); // Réinitialiser l'erreur s'il n'y en a pas
+      setError(null);
     } catch (error) {
       console.log("Error fetching Food:", error);
-      setError("Erreur lors de la récupération des données."); // Afficher un message d'erreur
+      setError("Erreur lors de la récupération des données.");
     } finally {
       setIsLoading(false);
     }
-  }, [params.name]);
+  }, [name]);
 
-  // Lancer fetchFood dans useEffect
   useEffect(() => {
     fetchFood();
   }, [fetchFood]);
-
   return (
     <>
       {error ? (
@@ -201,7 +201,6 @@ const FoodPage = ({ params }: { params: { name: string } }) => {
           </div>
         </div>
       )}
-      <Footer />
     </>
   );
 };
