@@ -6,7 +6,6 @@ import { useRouter, useParams } from "next/navigation";
 import { IFood, IMacronutrientData } from "@/app/types/types";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { Undo2 } from "lucide-react";
-import Footer from "@/components/ui/Footer";
 import Image from "next/image";
 
 const COLORS = ["#FFEB3B", "#2196F3", "#FF5722", "#4CAF50", "#FF9800"];
